@@ -1,0 +1,225 @@
+<div class="container-fluid ventas-container">
+
+  <!-- TÍTULO + BOTÓN -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="display-6 fw-semibold titulo-seccion">Gestión de Ventas</h2>
+    <button class="btn btn-success btn-lg shadow-sm" data-bs-toggle="modal" data-bs-target="#ventaModal">
+      <i class="bi bi-plus-circle"></i> Nueva Venta
+    </button>
+  </div>
+
+  <!-- EMBUDO -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card funnel-card shadow-sm border-0 bg-prospecto">
+        <div class="card-body">
+          <h5 class="fw-bold">Prospectos</h5>
+          <p class="contador">{{ prospectos.length }} ventas</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card funnel-card shadow-sm border-0 bg-negociacion">
+        <div class="card-body">
+          <h5 class="fw-bold">En Negociación</h5>
+          <p class="contador">{{ negociaciones.length }} ventas</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card funnel-card shadow-sm border-0 bg-cierre">
+        <div class="card-body">
+          <h5 class="fw-bold">Cierre</h5>
+          <p class="contador">{{ cierres.length }} ventas</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card shadow-sm mb-5 tabla-card">
+   
+
+    <div class="card-body">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Cliente</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let v of ventas">
+            <td class="fw-semibold">{{ v.cliente }}</td>
+            <td>${{ v.total | number }}</td>
+            <td>
+              <select class="form-select form-select-sm estado-select"
+                      [(ngModel)]="v.estado"
+                      (change)="cambiarEstado(v, v.estado)">
+                <option value="prospecto">Prospecto</option>
+                <option value="negociacion">Negociación</option>
+                <option value="cierre">Cierre</option>
+              </select>
+            </td>
+            <td>{{ v.fecha | date:'yyyy-MM-dd' }}</td>
+            <td>
+              <button class="btn btn-danger btn-sm shadow-sm eliminar-btn"
+                      (click)="eliminarVenta(v._id)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+  <!-- KANBAN INCREÍBLE -->
+  <div class="kanban-container">
+
+    <!-- PROSPECTOS -->
+    <div class="kanban-column k-prospecto shadow-sm"
+         (dragover)="allowDrop($event)"
+         (drop)="drop('prospecto')">
+      <h4 class="kanban-title">Prospectos</h4>
+
+      <div class="kanban-card shadow-sm"
+           *ngFor="let v of prospectos"
+           draggable="true"
+           (dragstart)="dragStart(v)"
+           (dragend)="dragEnd()">
+        <h5 class="fw-bold">{{ v.cliente }}</h5>
+        <p>Total: ${{ v.total | number }}</p>
+      </div>
+    </div>
+
+    <!-- NEGOCIACIÓN -->
+    <div class="kanban-column k-negociacion shadow-sm"
+         (dragover)="allowDrop($event)"
+         (drop)="drop('negociacion')">
+      <h4 class="kanban-title">Negociación</h4>
+
+      <div class="kanban-card shadow-sm"
+           *ngFor="let v of negociaciones"
+           draggable="true"
+           (dragstart)="dragStart(v)"
+           (dragend)="dragEnd()">
+        <h5 class="fw-bold">{{ v.cliente }}</h5>
+        <p>Total: ${{ v.total | number }}</p>
+      </div>
+    </div>
+
+    <!-- CIERRE -->
+    <div class="kanban-column k-cierre shadow-sm"
+         (dragover)="allowDrop($event)"
+         (drop)="drop('cierre')">
+      <h4 class="kanban-title">Cierre</h4>
+
+      <div class="kanban-card shadow-sm"
+           *ngFor="let v of cierres"
+           draggable="true"
+           (dragstart)="dragStart(v)"
+           (dragend)="dragEnd()">
+        <h5 class="fw-bold">{{ v.cliente }}</h5>
+        <p>Total: ${{ v.total | number }}</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL (SOLO DISEÑO MODERNO) -->
+<div class="modal fade" id="ventaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content shadow-lg border-0">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold">Nueva Venta</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div class="mb-3">
+          <label class="fw-bold">Cliente</label>
+          <input class="form-control shadow-sm" [(ngModel)]="venta.cliente">
+        </div>
+
+        <hr>
+
+        <h5 class="fw-bold mb-3">Agregar productos</h5>
+
+        <div class="row">
+          <div class="col-md-8 mb-3">
+            <label class="fw-bold">Producto</label>
+            <select class="form-select shadow-sm" [(ngModel)]="nuevoItem.productoId">
+              <option value="">Seleccione…</option>
+              <option *ngFor="let p of productosInventario" [value]="p._id">
+                {{ p.nombre }} — Stock: {{ p.stock }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="fw-bold">Cantidad</label>
+            <input type="number" class="form-control shadow-sm" [(ngModel)]="nuevoItem.cantidad">
+          </div>
+        </div>
+
+        <button class="btn btn-success w-100 shadow-sm mb-3" (click)="agregarItem()">Agregar</button>
+
+        <table class="table table-sm table-striped" *ngIf="venta.items.length > 0">
+          <thead class="table-primary">
+            <tr>
+              <th>Producto</th>
+              <th>Cant</th>
+              <th>Precio</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let i of venta.items; let idx = index">
+              <td>{{ i.nombre }}</td>
+              <td>{{ i.cantidad }}</td>
+              <td>${{ i.precio }}</td>
+              <td>${{ i.subtotal }}</td>
+              <td>
+                <button class="btn btn-danger btn-sm" (click)="eliminarItem(idx)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+        <h4 class="fw-bold mt-3 text-primary">Total: ${{ venta.total }}</h4>
+
+        <div class="mt-3">
+          <label class="fw-bold">Estado</label>
+          <select class="form-select shadow-sm" [(ngModel)]="venta.estado">
+            <option value="prospecto">Prospecto</option>
+            <option value="negociacion">Negociación</option>
+            <option value="cierre">Cierre</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button class="btn btn-primary shadow-sm" (click)="guardarVenta()" data-bs-dismiss="modal">Guardar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
